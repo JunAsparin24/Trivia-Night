@@ -64,10 +64,10 @@
 
         <h1 id="home-title" class="game-title title-lettering reveal reveal--title" style="--reveal-delay: 200ms">JTrivia!</h1>
 
-        <!-- Friendsgiving Edition ribbon (menu.css) -->
-        <p class="edition-ribbon reveal" style="--reveal-delay: 380ms">
+        <!-- "… Edition" ribbon (menu.css); the host names it on the Set Up Game screen's THEME tab (theme-picker.js) -->
+        <p id="edition-ribbon" class="edition-ribbon reveal" style="--reveal-delay: 380ms">
           <span class="edition-ribbon__star" aria-hidden="true">&#9733;</span>
-          <span class="edition-ribbon__text">Friendsgiving Edition</span>
+          <span id="edition-ribbon-text" class="edition-ribbon__text">Friendsgiving Edition</span>
           <span class="edition-ribbon__star" aria-hidden="true">&#9733;</span>
         </p>
 
@@ -457,6 +457,13 @@
           <span id="color-wheel-marker" class="color-wheel__marker"></span>
         </div>
         <div class="setup-theme__side">
+          <label class="setup-theme__label" for="edition-name">Banner on the main screen</label>
+          <div class="setup-theme__edition">
+            <input id="edition-name" class="setup-box" type="text" maxlength="24" placeholder="Friendsgiving" spellcheck="false">
+            <span>Edition</span>
+          </div>
+          <p class="setup-theme__note">Type anything, like "Christmas" or "Birthday". Leave it empty to hide the banner.</p>
+
           <label class="setup-theme__label" for="color-brightness">Darker &harr; brighter</label>
           <input id="color-brightness" type="range" step="1">
           <p class="setup-theme__note">Changes the color of the whole game: the board, the question cards, every screen, and the players' and host's phones.</p>

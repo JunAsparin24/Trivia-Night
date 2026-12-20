@@ -89,6 +89,26 @@
   border: 2px solid var(--color-gold);
 }
 
+/* The banner name: [ Friendsgiving ] Edition */
+.setup-theme__edition {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.setup-theme__edition input {
+  flex: 1;
+  min-width: 0;
+}
+
+.setup-theme__edition span {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-gold-light);
+}
+
 .setup-theme__note {
   font-size: 0.9rem;
   line-height: 1.5;

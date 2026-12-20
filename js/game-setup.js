@@ -38,7 +38,7 @@ let setupPictureTarget = null; // the question whose "Add picture" button was cl
 const SETUP_HINTS = {
   round1: "Five categories, five questions each. Type each category's name at the top of its column. Any question can have a picture: click Add picture, drag one in, or paste one.",
   round2: "Same as Round 1 (pictures too), but every question is worth double.",
-  theme: "Pick a color for the whole game. Everything changes as you pick, so you can see how it looks.",
+  theme: "Name the banner and pick a color for the whole game. Everything changes as you go, so you can see how it looks.",
   finalWager: "One category is picked at random during the game, then one of its questions at random. Give each category at least one question.",
 };
 

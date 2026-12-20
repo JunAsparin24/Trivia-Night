@@ -104,3 +104,8 @@
     padding: 0.4em 1.1em;
   }
 }
+
+/* No name typed on the THEME tab: no banner */
+.edition-ribbon[hidden] {
+  display: none;
+}

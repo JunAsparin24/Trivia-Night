@@ -108,5 +108,37 @@ colorWheel.addEventListener("keydown", (event) => {
 colorBrightness.addEventListener("input", () => setGameTheme({ lightness: Number(colorBrightness.value) }));
 colorResetButton.addEventListener("click", resetGameTheme);
 
+/* ---------- The "… Edition" banner on the main screen ---------- */
+
+const EDITION_STORAGE_KEY = "jtrivia-edition";
+const DEFAULT_EDITION = "Friendsgiving";
+
+const editionInput = document.getElementById("edition-name");
+const editionRibbon = document.getElementById("edition-ribbon");
+const editionRibbonText = document.getElementById("edition-ribbon-text");
+
+function loadEditionName() {
+  try {
+    const saved = localStorage.getItem(EDITION_STORAGE_KEY);
+    return saved === null ? DEFAULT_EDITION : saved;
+  } catch (error) {
+    return DEFAULT_EDITION;
+  }
+}
+
+// "Christmas" → "Christmas Edition" ("Christmas Edition" isn't doubled); empty hides the banner
+function showEditionName(name) {
+  const words = name.trim().replace(/\s+edition$/i, "");
+  editionRibbon.hidden = !words;
+  editionRibbonText.textContent = `${words} Edition`;
+}
+
+editionInput.value = loadEditionName();
+showEditionName(editionInput.value);
+editionInput.addEventListener("input", () => {
+  showEditionName(editionInput.value);
+  try { localStorage.setItem(EDITION_STORAGE_KEY, editionInput.value); } catch (error) { /* fine */ }
+});
+
 applyTheme(gameTheme);
 updateThemeControls();
