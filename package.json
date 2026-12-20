@@ -2,7 +2,7 @@
   "name": "jtrivia",
   "version": "1.0.0",
   "private": true,
-  "description": "Trivia Night: a game show with phone buzzers",
+  "description": "JTrivia: a game show with phone buzzers",
   "scripts": {
     "start": "node server/server.js"
   },

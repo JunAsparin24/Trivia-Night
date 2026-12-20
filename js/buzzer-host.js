@@ -2,7 +2,7 @@
    buzzer-host.js — The host's side of the phone buzzers.
 
    This only switches on when the game is opened through the
-   Trivia Night server (the website — see server/server.js). Opened
+   JTrivia server (the website — see server/server.js). Opened
    as a plain file, the game works the same, just without buzzers.
 
    Every game on the website is its own ROOM with a short code.

@@ -1,5 +1,5 @@
 /* =========================================================
-   server.js — The Trivia Night web server (runs on Render, or any
+   server.js — The JTrivia web server (runs on Render, or any
    computer with Node.js: `npm start`, then open
    http://localhost:3000).
 
@@ -445,5 +445,5 @@ const server = http.createServer(async (request, response) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Trivia Night is running at http://localhost:${PORT}`);
+  console.log(`JTrivia is running at http://localhost:${PORT}`);
 });

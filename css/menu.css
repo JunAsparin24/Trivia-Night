@@ -4,7 +4,7 @@
    with other screens, so they live in style.css.)
    ========================================================= */
 
-/* ---------- Title: Trivia Night (lettering style in style.css) ---------- */
+/* ---------- Title: JTrivia (lettering style in style.css) ---------- */
 .game-title {
   margin-top: 0.2em;
   font-family: var(--font-title);
