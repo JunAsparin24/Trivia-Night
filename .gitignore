@@ -1,2 +1,3 @@
-# Installed packages (the server doesn't need any, but just in case)
-node_modules/
+# The online-link helper (downloaded by the buzzer server the first time)
+server/cloudflared.exe
+server/cloudflared.exe.part

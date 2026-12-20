@@ -1,7 +1,7 @@
 /* =========================================================
    final-wager.js — FINAL WAGER, after the last round and
-   before the final scores. The questions are typed in on the
-   setup screen (game-setup.js / questions.js).
+   before the final scores. The questions are in the Final
+   Wager list in questions.js.
 
      1. CATEGORY: the host presses "Pick a random category"; a
                   highlight spins across the cards and lands on one

@@ -2,14 +2,15 @@
    buzzer-host.js — The host's side of the phone buzzers.
 
    This only switches on when the game is opened through the
-   JTrivia server (the website — see server/server.js). Opened
-   as a plain file, the game works the same, just without buzzers.
+   buzzer server (double-click "Start Buzzer.bat" — see
+   server/buzzer-server.ps1). Opened as a plain file, the game
+   works the same, just without buzzers.
 
-   Every game on the website is its own ROOM with a short code.
-   This game asks the server for a room when it opens, and gets a
-   secret HOST KEY that proves it's the host (sent with every
-   request). The room is remembered in this browser, so reloading
-   the page keeps the same code and the phones stay connected.
+   The server gives the game a short ROOM code (players type it
+   in) and a secret HOST KEY that proves it's the host (sent with
+   every request). The room is remembered in this browser, so
+   reloading the page keeps the same code and the phones stay
+   connected. Each time the server starts there's a new code.
 
    What it does:
    - sends the team list to the server so phones can pick a team
@@ -200,13 +201,20 @@ async function openRoom() {
   return room;
 }
 
+// The address phones use: the online link if it's running, otherwise this
+// laptop's Wi-Fi address (the server works it out). This page itself is
+// on localhost, which only works on this laptop.
+function getJoinBase() {
+  return (buzzerState && buzzerState.joinBase) || location.origin;
+}
+
 // The full link, with the code already in it (for the QR code and "Copy link")
 function getJoinUrl() {
-  return `${location.origin}/?room=${buzzerRoom.room}`;
+  return `${getJoinBase()}/?room=${buzzerRoom.room}`;
 }
 
 function getHostScreenUrl() {
-  return `${location.origin}/host?room=${buzzerRoom.room}`;
+  return `${getJoinBase()}/host?room=${buzzerRoom.room}`;
 }
 
 async function connectToBuzzerServer() {
@@ -216,8 +224,7 @@ async function connectToBuzzerServer() {
     buzzerRoom = await openRoom();
     buzzerState = await buzzerRequest("/api/state");
   } catch (error) {
-    // The server may still be waking up (a free Render server sleeps when
-    // nobody's used it for a while): keep trying for a couple of minutes.
+    // The server may still be starting up: keep trying for a couple of minutes.
     if (connectAttempts < 60) {
       connectAttempts += 1;
       setTimeout(connectToBuzzerServer, 2000);
@@ -300,7 +307,7 @@ function sendTeamsToBuzzer() {
   buzzerRequest("/api/teams", { method: "POST", body: JSON.stringify(teamList) }).catch(() => {});
 }
 
-// The theme color, so the players' and host's phones match the game (theme-picker.js)
+// The theme color, so the players' and host's phones match the game (THEME_COLOR in questions.js)
 function sendThemeToBuzzer() {
   if (!isBuzzerConnected) return;
   buzzerRequest("/api/theme", { method: "POST", body: JSON.stringify(gameTheme || {}) }).catch(() => {});
@@ -332,11 +339,13 @@ function renderBuzzerUi(isNewBuzz) {
   highlightBuzzedTeam(getBuzzedTeamId()); // scoreboard.js — marks them on the ✓/✗ row
 
   // How to join, Jackbox-style: go to the site, type the code
-  homeBuzzerUrl.textContent = location.host;
+  const joinAddress = getJoinBase().replace(/^https?:\/\//, "");
+  homeBuzzerUrl.textContent = joinAddress;
   homeBuzzerCode.textContent = buzzerRoom.room;
-  buzzerJoinUrl.textContent = location.host;
+  buzzerJoinUrl.textContent = joinAddress;
   buzzerRoomCode.textContent = buzzerRoom.room;
   buzzerPlayerCount.textContent = playerText;
+  if (hostScreenUrl.textContent && hostScreenUrl.textContent !== getHostScreenUrl()) showHostScreenInfo(); // the online link came on
   if (!joinPanel.hidden) makeJoinQrCode(); // the code changes if the server had to make a new room
 }
 

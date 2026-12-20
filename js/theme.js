@@ -2,8 +2,8 @@
    theme.js — Applies the theme color (css/theme.css).
 
    Shared by the game, the players' buzzer page and the host's
-   phone. The host picks the color on the Set Up Game screen
-   (theme-picker.js); the phones get it from the server.
+   phone. The color is set by THEME_COLOR in questions.js; the
+   phones get it from the buzzer server.
 
    A theme is { hue, saturation, lightness } (0–360, 0–100, 0–100),
    or null for the original red.
@@ -52,4 +52,25 @@ function cleanTheme(theme) {
     saturation: Math.max(0, Math.min(100, theme.saturation)),
     lightness: Math.max(THEME_MIN_LIGHTNESS, Math.min(THEME_MAX_LIGHTNESS, theme.lightness)),
   };
+}
+
+// A color like "#1a4f71" as a theme (null if it isn't one)
+function themeFromHex(hex) {
+  const match = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+  if (!match) return null;
+  const [r, g, b] = [0, 2, 4].map((start) => parseInt(match[1].slice(start, start + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const lightness = (max + min) / 2;
+  const delta = max - min;
+  let hue = 0;
+  let saturation = 0;
+  if (delta) {
+    saturation = delta / (1 - Math.abs(2 * lightness - 1));
+    if (max === r) hue = ((g - b) / delta) % 6;
+    else if (max === g) hue = (b - r) / delta + 2;
+    else hue = (r - g) / delta + 4;
+    hue *= 60;
+  }
+  return cleanTheme({ hue, saturation: saturation * 100, lightness: lightness * 100 });
 }

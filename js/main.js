@@ -103,21 +103,8 @@ async function playTransition({ title = "", subtitle = "", onCovered, onReveal }
 
 /* ---------- Navigation ---------- */
 
-// skipSetupCheck: true = start even if the board still has empty boxes
-// (the setup screen's own Start Game button, and Play Again)
-async function handleStartGame(skipSetupCheck = false) {
+async function handleStartGame() {
   if (isTransitioning) return;
-
-  const emptyBoxes = countEmptyBoardBoxes(); // questions.js
-  if (skipSetupCheck !== true && emptyBoxes > 0) {
-    openGameSetup( // game-setup.js
-      hasAnyText(gameSetup)
-        ? `${emptyBoxes} box${emptyBoxes === 1 ? " is" : "es are"} still empty on the board. ` +
-          "Fill them in, or press Start Game to play anyway."
-        : "No questions yet. Type in your own, or press Example game at the bottom to try one out."
-    );
-    return;
-  }
 
   isTransitioning = true;
   clearTimeout(roundEndTimer);
@@ -352,7 +339,6 @@ function devFinalWager() {
 
 // Fills in "2 ROUNDS / 5 CATEGORIES / 25 QUESTIONS" from questions.js
 // so the home screen stays accurate if the data changes.
-// (game-setup.js calls it again when the setup screen closes.)
 function fillHomeStats() {
   const firstRound = getRoundData(1);
   const questionsPerRound = firstRound.categories.reduce(
@@ -390,14 +376,24 @@ function createBackgroundParticles(count) {
 
 /* ---------- Startup ---------- */
 
+// The "… Edition" banner on the home screen, from EDITION_NAME in questions.js
+// ("Christmas" → "Christmas Edition"; empty hides it)
+function showEditionBanner() {
+  const words = String(EDITION_NAME || "").trim().replace(/\s+edition$/i, "");
+  document.getElementById("edition-ribbon").hidden = !words;
+  document.getElementById("edition-ribbon-text").textContent = `${words} Edition`;
+}
+
 function init() {
+  applyTheme(gameTheme); // theme.js — THEME_COLOR from questions.js
+  showEditionBanner();
   fillHomeStats();
   createBackgroundParticles(28);
 
-  startButton.addEventListener("click", () => handleStartGame(false)); // opens the setup screen if boxes are empty
+  startButton.addEventListener("click", handleStartGame);
   menuButton.addEventListener("click", handleMenuButtonClick);
   continueButton.addEventListener("click", handleContinueToNextRound);
-  playAgainButton.addEventListener("click", () => handleStartGame(true)); // full reset: round 1, fresh board
+  playAgainButton.addEventListener("click", handleStartGame); // full reset: round 1, fresh board
   mainMenuButton.addEventListener("click", handleReturnToMenu);
 }
 
