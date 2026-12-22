@@ -24,10 +24,10 @@
      SOUND_EFFECT_VOLUME — loudness of the round fanfare
    ========================================================= */
 
-const MUSIC_FILE = "assets/audio/game-show-theme.mp3";
+const MUSIC_FILE = "assets/audio/christmas-background.mp3";
 
 const MUSIC_VOLUME = 0.35;
-const MUSIC_DUCKED_VOLUME = 0.02; // barely audible — set to 0 for full silence
+const MUSIC_DUCKED_VOLUME = 0; // silent while a question is open (e.g. 0.02 = barely audible)
 const SOUND_EFFECT_VOLUME = 0.5;
 const SOUND_PREFERENCE_KEY = "trivia-night-music"; // remembers mute between visits
 
@@ -101,7 +101,7 @@ function toggleMusic() {
   updateMusicButton();
 }
 
-// Fades the music almost to silence while a question is on screen
+// Fades the music out while a question is on screen
 function setMusicDucked(shouldDuck) {
   isMusicDucked = shouldDuck;
   if (isMusicPlaying) {

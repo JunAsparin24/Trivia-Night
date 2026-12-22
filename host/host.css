@@ -347,10 +347,9 @@ h1 {
 }
 
 .score-row__name {
-  overflow: hidden;
+  min-width: 0;
   font-weight: 700;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .score-row__score {

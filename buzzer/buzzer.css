@@ -73,13 +73,12 @@ button {
 
 .top-bar__team {
   max-width: 60%;
-  overflow: hidden;
   padding: 0.45em 1em 0.35em;
   font-family: var(--font-display);
   font-size: 1rem;
   letter-spacing: 0.06em;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  text-align: center;
   cursor: pointer;
   background: color-mix(in srgb, var(--t-420b13) 80%, transparent);
   border: 1px solid var(--team-color);

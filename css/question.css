@@ -539,6 +539,41 @@ body.is-question-open .board-footer {
   max-height: 28vh;
 }
 
+/* Big pictures (bigImage: true in questions.js, e.g. maps): the picture
+   grows to fill all the space left on the card, and the rest of the card
+   gets more compact to make room */
+.question-card.has-big-image .question-card__body {
+  gap: clamp(8px, 1.4vh, 16px);
+  margin: clamp(6px, 1.2vh, 14px) 0;
+  overflow: hidden;
+}
+
+.question-card.has-big-image .question-card__label {
+  display: none;
+}
+
+.question-card.has-big-image .question-card__question {
+  font-size: clamp(1rem, min(2.2vw, 3.4vh), 2rem);
+}
+
+.question-card.has-big-image .question-card__value {
+  font-size: clamp(1.8rem, min(4.5vw, 6vh), 3.6rem);
+}
+
+.question-card.has-big-image .question-card__image,
+.question-card.has-big-image.is-answer-shown .question-card__image {
+  flex: 1 1 0;
+  min-height: 0;
+  width: auto;
+  height: auto;
+  max-width: 96%;
+  max-height: none;
+}
+
+.question-card.has-big-image .question-card__answer {
+  padding-top: 0;
+}
+
 /* =========================================================
    SILHOUETTE REVEAL (e.g. Who's That Pokémon?)
    question-screen.js adds .has-reveal-image when a question has an

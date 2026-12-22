@@ -85,7 +85,7 @@
 
 /* Team name: looks like plain text, becomes an input when clicked */
 .team-chip__name {
-  width: 9ch;
+  width: 9ch; /* scoreboard.js widens it to fit the name */
   min-width: 0;
   padding: 0.25em 0.35em 0.15em;
   font-family: var(--font-display);
@@ -258,14 +258,11 @@
 }
 
 .award__name {
-  max-width: 12ch;
-  overflow: hidden;
   padding-right: 4px;
   font-family: var(--font-display);
   font-size: clamp(1rem, 1.5vw, 1.35rem);
   letter-spacing: 0.06em;
   white-space: nowrap;
-  text-overflow: ellipsis;
   color: var(--color-cream);
 }
 
@@ -351,13 +348,12 @@
 
 .standing__name {
   flex: 1;
-  overflow: hidden;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--font-display);
   font-size: clamp(1.3rem, 2.4vw, 1.8rem);
   letter-spacing: 0.06em;
   text-align: left;
-  white-space: nowrap;
-  text-overflow: ellipsis;
   color: var(--color-cream);
 }
 

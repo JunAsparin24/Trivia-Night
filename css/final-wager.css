@@ -7,7 +7,7 @@
   flex-direction: column;
   gap: clamp(12px, 2.4vh, 26px);
   width: 100%;
-  max-width: 1280px;
+  max-width: 1600px;
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
@@ -36,12 +36,23 @@
 }
 
 /* ---------- Step 1: category cards ---------- */
+/* --fw-columns is set by final-wager.js from how many categories there are */
+/* (a wrapping row rather than a grid, so a short last row sits in the middle) */
 .fw-categories {
+  --fw-columns: 3;
+  --fw-gap: clamp(12px, 2.4vw, 32px);
   flex: 1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(12px, 2.4vw, 32px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-content: center;
+  gap: var(--fw-gap);
+  width: 100%;
+}
+
+.fw-categories > .fw-category-card {
+  flex: 0 0 calc((100% - (var(--fw-columns) - 1) * var(--fw-gap)) / var(--fw-columns));
+  min-width: 0;
 }
 
 .fw-category-card {
@@ -50,6 +61,7 @@
   place-items: center;
   min-height: clamp(160px, 38vh, 360px);
   padding: 1em;
+  text-align: center;
   font-family: var(--font-title);
   font-size: clamp(1.4rem, min(2.6vw, 5vh), 2.8rem); /* "MISCELLANEOUS" has to fit */
   line-height: 1.05;
@@ -77,10 +89,19 @@
   pointer-events: none;
 }
 
-/* More than three categories: two rows of shorter cards */
+/* More than three categories: shorter cards in more columns */
+.fw-categories--many {
+  --fw-gap: clamp(10px, 1.6vw, 22px);
+}
+
 .fw-categories--many .fw-category-card {
-  min-height: clamp(110px, 22vh, 220px);
-  font-size: clamp(1.2rem, min(2.2vw, 4vh), 2.3rem);
+  min-height: clamp(90px, 17vh, 180px);
+  padding: 0.8em 0.6em;
+  font-size: clamp(1rem, min(1.7vw, 3.6vh), 2rem);
+}
+
+.fw-categories--many .fw-category-card::before {
+  inset: 7px;
 }
 
 /* The random pick: the highlight hops between cards... */
@@ -187,13 +208,10 @@
 }
 
 .fw-team__name {
-  max-width: 11ch;
-  overflow: hidden;
   font-family: var(--font-display);
   font-size: clamp(1.1rem, 1.7vw, 1.5rem);
   letter-spacing: 0.06em;
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .fw-team__score {
@@ -328,8 +346,9 @@
 
 /* ---------- Small screens ---------- */
 @media (max-width: 760px) {
-  .fw-categories {
-    grid-template-columns: 1fr;
+  .fw-categories,
+  .fw-categories--many {
+    --fw-columns: 2;
   }
 
   .fw-category-card {

@@ -112,6 +112,8 @@ function openQuestionScreen(categoryIndex, questionIndex, goldenWager = null) {
   questionCard.classList.toggle("has-reveal-image", Boolean(question.answerImage)); // extra animation (question.css)
   // No question text (e.g. Flags): just the picture, shown bigger (question.css)
   questionCard.classList.toggle("has-no-text", !question.question.trim());
+  // bigImage: true in questions.js (e.g. maps): the picture takes up most of the card (question.css)
+  questionCard.classList.toggle("has-big-image", Boolean(question.image && question.bigImage));
   // Song questions get the clip player (song-player.js)
   prepareSongPlayer(question);
   questionCard.classList.toggle("has-song", Boolean(question.audio));

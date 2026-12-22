@@ -79,12 +79,26 @@ function createTeamChip(team) {
   nameInput.value = team.name;
   nameInput.spellcheck = false;
   nameInput.setAttribute("aria-label", "Team name");
+  // The box grows with the name, so long names show in full
+  // (measured once the chip is on screen; until then, a rough guess)
+  const fitNameInput = () => {
+    if (!nameInput.isConnected) {
+      nameInput.style.width = `${Math.max(4, nameInput.value.length * 1.2 + 1)}ch`;
+      requestAnimationFrame(() => { if (nameInput.isConnected) fitNameInput(); });
+      return;
+    }
+    nameInput.style.width = `${measureNameWidth(nameInput)}px`;
+  };
+  fitNameInput();
+  document.fonts?.ready.then(() => { if (nameInput.isConnected) fitNameInput(); }); // again once the font has loaded
+  nameInput.addEventListener("input", fitNameInput);
   nameInput.addEventListener("keydown", (event) => {
     if (event.key === "Enter") nameInput.blur();
-    if (event.key === "Escape") { nameInput.value = team.name; nameInput.blur(); }
+    if (event.key === "Escape") { nameInput.value = team.name; fitNameInput(); nameInput.blur(); }
   });
   nameInput.addEventListener("blur", () => {
     if (!nameInput.value.trim()) nameInput.value = team.name; // don't allow blank names
+    fitNameInput();
     renameTeam(team.id, nameInput.value);
   });
 
@@ -111,6 +125,19 @@ function createTeamChip(team) {
   }
 
   return chip;
+}
+
+// How wide a team-name box must be to show its whole name, in pixels
+const nameMeasureCanvas = document.createElement("canvas").getContext("2d");
+function measureNameWidth(input) {
+  const style = getComputedStyle(input);
+  nameMeasureCanvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const text = input.value || " ";
+  const letterSpacing = parseFloat(style.letterSpacing) || 0;
+  const textWidth = nameMeasureCanvas.measureText(text).width + letterSpacing * text.length;
+  const extras = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"]
+    .reduce((sum, side) => sum + (parseFloat(style[side]) || 0), 0);
+  return Math.ceil(textWidth + extras + 2);
 }
 
 // First click asks "Remove?", second click (within 3 seconds) removes the team

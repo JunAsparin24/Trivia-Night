@@ -154,7 +154,10 @@ function renderFinalWager() {
 function renderFinalWagerCategories() {
   if (finalWager.isPicking) return; // the spin is lighting up these cards
   finalWagerCategoryCards.innerHTML = "";
-  finalWagerCategoryCards.classList.toggle("fw-categories--many", finalWagerQuestions.length > 3);
+  const count = finalWagerQuestions.length;
+  finalWagerCategoryCards.classList.toggle("fw-categories--many", count > 3);
+  // Columns: up to 3 in a row, then 4 (up to 8 cards), then 5 (final-wager.css)
+  finalWagerCategoryCards.style.setProperty("--fw-columns", count <= 3 ? Math.max(count, 1) : count <= 8 ? 4 : 5);
   finalWagerQuestions.forEach((category, index) => {
     const card = document.createElement("div");
     card.className = "fw-category-card";
