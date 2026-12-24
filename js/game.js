@@ -19,12 +19,21 @@ const QUESTION_STATE = Object.freeze({
 //   false = goes on whichever question has "special: true" in questions.js
 const RANDOM_GOLDEN_BOOST = true;
 
+// GRINCH GRAB: how many hidden "steal" tiles each round has (0 = none).
+// The team that finds one picks a team to steal from and wagers up to that
+// team's points, then answers alone: right = they take the wager from that
+// team, wrong = they lose the wager.
+const GRINCH_GRABS_PER_ROUND = 2;
+
 // The single source of truth for the current game.
 const gameState = {
   currentRound: 1,
 
   // Where this round's Golden Boost is hiding: { categoryIndex, questionIndex } (or null)
   goldenBoost: null,
+
+  // Where this round's Grinch Grabs are hiding: [{ categoryIndex, questionIndex }, ...]
+  grinchGrabs: [],
 
   // questionStates[categoryIndex][questionIndex] → one of QUESTION_STATE
   questionStates: [],
@@ -83,6 +92,7 @@ function resetQuestionStates() {
   );
 
   placeGoldenBoost();
+  placeGrinchGrabs();
 }
 
 /* ---------- Golden Boost ---------- */
@@ -113,6 +123,28 @@ function placeGoldenBoost() {
 function isGoldenBoost(categoryIndex, questionIndex) {
   const spot = gameState.goldenBoost;
   return spot !== null && spot.categoryIndex === categoryIndex && spot.questionIndex === questionIndex;
+}
+
+/* ---------- Grinch Grab ---------- */
+
+// Hides GRINCH_GRABS_PER_ROUND steal tiles on random questions
+// (never on the Golden Boost, and never two on the same tile)
+function placeGrinchGrabs() {
+  const freeSpots = getRoundData().categories.flatMap((category, categoryIndex) =>
+    category.questions.map((_, questionIndex) => ({ categoryIndex, questionIndex }))
+  ).filter((spot) => !isGoldenBoost(spot.categoryIndex, spot.questionIndex));
+
+  gameState.grinchGrabs = [];
+  while (gameState.grinchGrabs.length < GRINCH_GRABS_PER_ROUND && freeSpots.length > 0) {
+    const [spot] = freeSpots.splice(Math.floor(Math.random() * freeSpots.length), 1);
+    gameState.grinchGrabs.push(spot);
+  }
+}
+
+function isGrinchGrab(categoryIndex, questionIndex) {
+  return gameState.grinchGrabs.some(
+    (spot) => spot.categoryIndex === categoryIndex && spot.questionIndex === questionIndex
+  );
 }
 
 /* ---------- Rounds ---------- */

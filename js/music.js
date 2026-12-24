@@ -159,6 +159,33 @@ function playGoldenBoostSting() {
   });
 }
 
+// GRINCH GRAB: a sneaky, creeping minor run and a low "dun-dun"
+function playGrinchGrabSting() {
+  if (!isMusicOn || !setUpAudio()) return;
+  audioContext.resume();
+
+  const start = audioContext.currentTime + 0.05;
+
+  clearTimeout(duckRestoreTimer);
+  fadeMusicTo(0.01, 0.15);
+  duckRestoreTimer = setTimeout(() => fadeMusicTo(currentTargetVolume(), 0.8), 3000);
+
+  playWhoosh(start, 0.35, effectsBus);
+
+  // Tiptoeing pizzicato, creeping down chromatically
+  [64, 63, 62, 61, 60, 59].forEach((note, index) => {
+    playNote({ note, time: start + 0.3 + index * 0.13, duration: 0.06, wave: "triangle", volume: 0.4, release: 0.15, output: effectsBus });
+  });
+
+  // "Dun... DUN!" on a dark minor chord
+  const hit = start + 0.3 + 6 * 0.13 + 0.1;
+  playBrass({ notes: [43, 50], time: hit, duration: 0.25, volume: 0.5, output: effectsBus });
+  playBrass({ notes: [42, 49, 54, 57], time: hit + 0.4, duration: 1.4, volume: 0.6, output: effectsBus });
+  playKick(hit, effectsBus);
+  playKick(hit + 0.4, effectsBus);
+  playCrash(hit + 0.4, 0.25, effectsBus);
+}
+
 // BUZZ: a bright two-note "ding-ding!" when a team buzzes in
 function playBuzzSound() {
   if (!isMusicOn || !setUpAudio()) return;

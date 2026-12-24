@@ -154,7 +154,11 @@ function updateTile(tile, categoryIndex, questionIndex) {
   // remembers where it was. (Before that it looks like any other tile.)
   const isGoldenPlayed = isGoldenBoost(categoryIndex, questionIndex) && state === QUESTION_STATE.ANSWERED;
   tile.classList.toggle("tile--golden-played", isGoldenPlayed);
-  tile.querySelector(".tile__played").textContent = isGoldenPlayed ? "Golden Boost" : "Played";
+  // Same for a Grinch Grab (grinch-grab.css)
+  const isGrinchPlayed = isGrinchGrab(categoryIndex, questionIndex) && state === QUESTION_STATE.ANSWERED;
+  tile.classList.toggle("tile--grinch-played", isGrinchPlayed);
+  tile.querySelector(".tile__played").textContent =
+    isGoldenPlayed ? "Golden Boost" : isGrinchPlayed ? "Grinch Grab" : "Played";
 
   const playedNote = state === QUESTION_STATE.ANSWERED ? ", already played" : "";
   tile.setAttribute("aria-label", `${categoryName} for ${formatMoney(question.value)}${playedNote}`);
@@ -231,10 +235,13 @@ function handleTileClick(categoryIndex, questionIndex) {
   // The hidden Golden Boost question gets its big reveal first (golden-boost.js).
   tilePickTimer = setTimeout(async () => {
     let goldenWager = null;
+    let grinchSteal = null;
     if (isGoldenBoost(categoryIndex, questionIndex)) {
       goldenWager = await playGoldenBoostIntro(question); // waits for the host to enter the wager
+    } else if (isGrinchGrab(categoryIndex, questionIndex) && canGrinchGrabHappen()) {
+      grinchSteal = await playGrinchGrabIntro(question); // grinch-grab.js — waits for who steals from whom
     }
-    openQuestionScreen(categoryIndex, questionIndex, goldenWager);
+    openQuestionScreen(categoryIndex, questionIndex, goldenWager, grinchSteal);
   }, TILE_PICK_DELAY_MS);
 }
 

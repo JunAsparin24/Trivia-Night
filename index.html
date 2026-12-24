@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="css/question.css">
   <link rel="stylesheet" href="css/rounds.css">
   <link rel="stylesheet" href="css/golden-boost.css">
+  <link rel="stylesheet" href="css/grinch-grab.css">
   <link rel="stylesheet" href="css/teams.css">
   <link rel="stylesheet" href="css/buzzer-host.css">
   <link rel="stylesheet" href="css/rules.css">
@@ -411,6 +412,43 @@
   </div>
 
   <!-- ===================================================
+       GRINCH GRAB REVEAL (plays before a steal question opens)
+       See grinch-grab.js
+       =================================================== -->
+  <div id="grinch-grab" class="golden-boost grinch-grab" hidden role="alert">
+    <div class="golden-boost__rays" aria-hidden="true"></div>
+    <div class="golden-boost__content">
+      <p class="golden-boost__eyebrow">Uh oh&hellip; it's a</p>
+      <p class="golden-boost__title">
+        <span class="golden-boost__word">Grinch</span>
+        <span class="golden-boost__word">Grab</span>
+      </p>
+
+      <!-- Step 2: who's stealing, and from whom? THEN reveal the question -->
+      <form id="grinch-form" class="golden-wager" hidden>
+        <div id="grinch-thief-step">
+          <p class="golden-wager__prompt">Who found it?</p>
+          <div id="grinch-thief-teams" class="golden-wager__teams" role="radiogroup" aria-label="Team that found the Grinch Grab"></div>
+        </div>
+
+        <p id="grinch-victim-prompt" class="golden-wager__prompt">Steal from&hellip;</p>
+        <div id="grinch-victim-teams" class="golden-wager__teams" role="radiogroup" aria-label="Team to steal from"></div>
+
+        <div id="grinch-wager-step" class="grinch-wager-step" hidden>
+          <label class="golden-wager__label" for="grinch-amount">How much to steal?</label>
+          <div class="golden-wager__amount">
+            <span aria-hidden="true">$</span>
+            <input id="grinch-amount" type="number" inputmode="numeric" min="0" step="100">
+          </div>
+        </div>
+        <p id="grinch-hint" class="golden-wager__hint"></p>
+
+        <button id="grinch-reveal-button" class="btn btn--primary" type="submit" disabled>Reveal Question</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================
        WHO GOES FIRST? (random picker at the start of each round)
        See first-pick.js
        =================================================== -->
@@ -546,6 +584,7 @@
   <script src="js/song-player.js"></script>
   <script src="js/question-screen.js"></script>
   <script src="js/golden-boost.js"></script>
+  <script src="js/grinch-grab.js"></script>
   <script src="js/first-pick.js"></script>
   <script src="js/team-maker.js"></script>
   <script src="js/rules.js"></script>

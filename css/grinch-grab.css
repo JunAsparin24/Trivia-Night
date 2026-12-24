@@ -1,0 +1,132 @@
+/* =========================================================
+   grinch-grab.css — The GRINCH GRAB reveal, the green steal
+   card, and the tile left on the board.
+   The reveal reuses the Golden Boost layout and animations
+   (golden-boost.css); this file only recolours it green.
+   ========================================================= */
+
+/* =========================================================
+   FULL-SCREEN REVEAL
+   ========================================================= */
+.grinch-grab {
+  background: radial-gradient(circle at center, rgba(40, 110, 30, 0.97) 0%, rgba(10, 40, 10, 0.98) 45%, rgba(3, 14, 4, 0.99) 100%);
+}
+
+.grinch-grab::after {
+  background: radial-gradient(circle at center, #eaffd0 0%, rgba(150, 230, 90, 0.85) 35%, transparent 75%);
+}
+
+.grinch-grab .golden-boost__rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(140, 230, 80, 0.25) 0deg 7deg,
+    transparent 7deg 20deg
+  );
+}
+
+.grinch-grab .golden-boost__word {
+  background: linear-gradient(180deg, #f2ffe0 0%, #b8f07a 35%, #6cc63a 60%, #2f7a1a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 6px 0 rgba(10, 40, 5, 0.7)) drop-shadow(0 0 40px rgba(140, 230, 80, 0.6));
+}
+
+/* Step 2 box */
+.grinch-grab .golden-wager {
+  background: rgba(4, 20, 4, 0.78);
+  border-color: rgba(140, 230, 80, 0.5);
+}
+
+.grinch-grab .golden-wager__prompt {
+  color: #c9f59a;
+}
+
+.grinch-grab .golden-wager__team[aria-checked="true"] {
+  color: #0d2a08;
+  background: #8fdc55;
+  border-color: #f2ffe0;
+  box-shadow: 0 0 20px rgba(140, 230, 80, 0.7);
+}
+
+.grinch-grab .golden-wager__team:focus-visible {
+  outline-color: #c9f59a;
+}
+
+.grinch-grab .golden-wager__hint {
+  max-width: 34em;
+  text-align: center;
+}
+
+.grinch-grab .golden-wager__label {
+  color: #c9f59a;
+}
+
+.grinch-grab .golden-wager__amount {
+  color: #8fdc55;
+  border-color: rgba(140, 230, 80, 0.5);
+}
+
+.grinch-grab .golden-wager__amount:focus-within {
+  border-color: #c9f59a;
+}
+
+.grinch-grab .golden-wager__amount input {
+  color: #e4ffc8;
+}
+
+.grinch-grab .golden-wager__amount input::placeholder {
+  color: rgba(200, 245, 150, 0.35);
+}
+
+.grinch-grab #grinch-thief-step,
+.grinch-grab .grinch-wager-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.grinch-grab #grinch-thief-step[hidden],
+.grinch-grab .grinch-wager-step[hidden],
+.grinch-grab .golden-wager__teams[hidden],
+.grinch-grab .golden-wager__prompt[hidden] {
+  display: none;
+}
+
+.grinch-grab .btn--primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   GRINCH QUESTION CARD
+   question-screen.js adds .is-grinch to the card
+   ========================================================= */
+.question-card.is-grinch {
+  border-color: #c9f59a;
+  box-shadow:
+    0 40px 100px rgba(0, 0, 0, 0.65),
+    0 0 80px rgba(140, 230, 80, 0.5);
+}
+
+.question-card.is-grinch .question-card__badge {
+  color: #0d2a08;
+  background: #8fdc55;
+  letter-spacing: 0.12em;
+}
+
+/* =========================================================
+   BOARD TILE — after a Grinch Grab has been played
+   ========================================================= */
+.tile.tile--grinch-played[data-state="answered"] {
+  border-color: rgba(140, 230, 80, 0.45);
+  background: linear-gradient(180deg, #17330f, #0b1d07);
+}
+
+.tile.tile--grinch-played[data-state="answered"] .tile__value {
+  color: rgba(140, 230, 80, 0.5);
+}
+
+.tile.tile--grinch-played[data-state="answered"] .tile__played {
+  color: rgba(170, 240, 110, 0.8);
+}

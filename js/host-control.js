@@ -76,6 +76,7 @@ async function leaveCurrentScreen() {
   if (isQuestionScreenOpen) await closeQuestionScreen(false); // question-screen.js — goes back on the board
   if (gameState.activeQuestion) cancelActiveQuestion();      // e.g. mid Golden Boost reveal
   document.getElementById("golden-boost").hidden = true;
+  document.getElementById("grinch-grab").hidden = true;
   document.getElementById("fm-picker").hidden = true;
   while (isTransitioning) await wait(50); // main.js — let any wipe finish first
 }

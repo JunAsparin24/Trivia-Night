@@ -23,6 +23,7 @@ const awardRowElement = document.getElementById("award-row");
 let currentAwards = {};
 let currentAwardAmount = 0;
 let currentAwardTeamIds = null; // null = every team can score
+let currentStealFromId = null;  // Grinch Grab: the team a ✓ takes the points from
 let boardTeamBeforeQuestion = null; // who had the board when this question opened
 
 const REMOVE_CONFIRM_MS = 3000;
@@ -246,10 +247,13 @@ onTeamsChanged(updateScoreboardScores);
 
 // Called when a question opens. amount = points at stake.
 // teamIds = only these teams can score (the Golden Boost team), or null for all.
-function prepareAwards(amount, teamIds = null) {
+// stealFromId (Grinch Grab): a ✓ takes the points from this team;
+// a ✗ loses the points as normal.
+function prepareAwards(amount, teamIds = null, stealFromId = null) {
   currentAwards = {};
   currentAwardAmount = amount;
   currentAwardTeamIds = teamIds;
+  currentStealFromId = stealFromId;
   boardTeamBeforeQuestion = getBoardTeamId();
   awardRowElement.hidden = true;
   awardRowElement.innerHTML = "";
@@ -273,9 +277,12 @@ function showAwardRow() {
     name.className = "award__name";
     name.textContent = team.name;
 
+    const stealFromTeam = currentStealFromId && getTeam(currentStealFromId);
     award.append(
       name,
-      createAwardButton(team, 1, "✓", `${team.name} got it right: +${formatMoney(currentAwardAmount)}`),
+      stealFromTeam
+        ? createAwardButton(team, 1, "✓", `${team.name} got it right: takes ${formatMoney(currentAwardAmount)} from ${stealFromTeam.name}`)
+        : createAwardButton(team, 1, "✓", `${team.name} got it right: +${formatMoney(currentAwardAmount)}`),
       createAwardButton(team, -1, "✗", `${team.name} got it wrong: −${formatMoney(currentAwardAmount)}`)
     );
     awardRowElement.appendChild(award);
@@ -318,7 +325,17 @@ function markTeamWrong(teamId) {
 function setAward(teamId, next) {
   const previous = currentAwards[teamId] || 0;
   currentAwards[teamId] = next;
-  changeScore(teamId, (next - previous) * currentAwardAmount);
+  const stealFromTeam = currentStealFromId && getTeam(currentStealFromId);
+  if (stealFromTeam) {
+    // Grinch Grab: ✓ moves the points from the other team;
+    // ✗ loses the points like a normal wrong answer (the other team keeps theirs)
+    const taken = (value) => (value === 1 ? currentAwardAmount : 0);
+    const stolen = taken(next) - taken(previous);
+    changeScore(teamId, (next - previous) * currentAwardAmount);
+    changeScore(stealFromTeam.id, -stolen);
+  } else {
+    changeScore(teamId, (next - previous) * currentAwardAmount);
+  }
   renderAward(teamId);
   updateBoardFromAwards(teamId, next);
 }

@@ -78,7 +78,9 @@ let buzzWindow = null;
 
 // goldenWager (Golden Boost only): { teamId, amount } from the wager step,
 // so only that team can score, and they win or lose their wager.
-function openQuestionScreen(categoryIndex, questionIndex, goldenWager = null) {
+// grinchSteal (Grinch Grab only): { teamId, fromTeamId, amount } — only that
+// team answers; right = they take amount from fromTeamId, wrong = they lose it.
+function openQuestionScreen(categoryIndex, questionIndex, goldenWager = null, grinchSteal = null) {
   const question = getQuestion(categoryIndex, questionIndex);
 
   // Fill in the card
@@ -121,17 +123,28 @@ function openQuestionScreen(categoryIndex, questionIndex, goldenWager = null) {
   // The Golden Boost question gets a gold card and a badge (golden-boost.css)
   const isGolden = isGoldenBoost(categoryIndex, questionIndex); // game.js
   questionCard.classList.toggle("is-golden", isGolden);
-  goldenBadge.hidden = !isGolden;
+
+  // A Grinch Grab gets a green card and the same badge (grinch-grab.css)
+  const stealTeam = grinchSteal && getTeam(grinchSteal.teamId);
+  const stealFromTeam = grinchSteal && getTeam(grinchSteal.fromTeamId);
+  const isGrinch = Boolean(stealTeam && stealFromTeam);
+  questionCard.classList.toggle("is-grinch", isGrinch);
+  goldenBadge.hidden = !isGolden && !isGrinch;
 
   // Points at stake for the ✓ / ✗ buttons (scoreboard.js)
   const wagerTeam = goldenWager && getTeam(goldenWager.teamId);
   if (wagerTeam) {
     goldenBadge.textContent = `★ Golden Boost ★  ${wagerTeam.name} wagered ${formatMoney(goldenWager.amount)}`;
     prepareAwards(goldenWager.amount, [wagerTeam.id]);
+  } else if (isGrinch) {
+    goldenBadge.textContent = `Grinch Grab: ${stealTeam.name} is stealing ${formatMoney(grinchSteal.amount)} from ${stealFromTeam.name}`;
+    prepareAwards(grinchSteal.amount, [stealTeam.id], stealFromTeam.id);
   } else {
     goldenBadge.textContent = "★ Golden Boost ★";
     prepareAwards(question.value);
   }
+  // The one team answering on a Golden Boost or Grinch Grab
+  const soloTeam = wagerTeam || (isGrinch ? stealTeam : null);
 
   // 30 seconds to buzz — or, on a Golden Boost, the wagering team's
   // answer clock, which starts without anyone buzzing
@@ -139,7 +152,7 @@ function openQuestionScreen(categoryIndex, questionIndex, goldenWager = null) {
   // and teams can buzz whenever they think they know it
   stopBuzzWindow();
   buzzWindowPending =
-    wagerTeam ? { mode: "answer", teamId: wagerTeam.id } :
+    soloTeam ? { mode: "answer", teamId: soloTeam.id } :
     question.audio ? null :
     { mode: "buzz" };
 
@@ -159,12 +172,12 @@ function openQuestionScreen(categoryIndex, questionIndex, goldenWager = null) {
   document.body.classList.add("is-question-open"); // dims the board behind
   appElement.inert = true; // board can't be clicked or tabbed to while the card is open
   setMusicDucked(true); // music.js — quieter while people think
-  if (!isGolden) playQuestionOpenSound(); // sound-effects.js (the Golden Boost has its own sting)
+  if (!isGolden && !isGrinch) playQuestionOpenSound(); // sound-effects.js (Golden Boost / Grinch Grab have their own sting)
 
   isQuestionScreenOpen = true;
-  // buzzer-host.js — opens the buzzers. Golden Boost: nobody buzzes (the
-  // wagering team's clock starts on its own), so every phone stays locked.
-  const lockedOutTeamIds = wagerTeam ? getTeams().map((team) => team.id) : [];
+  // buzzer-host.js — opens the buzzers. Golden Boost / Grinch Grab: nobody buzzes
+  // (the playing team's clock starts on its own), so every phone stays locked.
+  const lockedOutTeamIds = soloTeam ? getTeams().map((team) => team.id) : [];
   resetBuzzersForQuestion(lockedOutTeamIds);
 
   // buzzer-host.js — the full question and answer, straight away, on the host's phone
@@ -176,7 +189,7 @@ function openQuestionScreen(categoryIndex, questionIndex, goldenWager = null) {
     answer: question.answer,
     image: question.image || null,
     wordInfo: question.wordInfo || null, // Spelling Bee: definition, origin, sentence
-    golden: isGolden ? goldenBadge.textContent : null,
+    golden: isGolden || isGrinch ? goldenBadge.textContent : null,
   });
   showAnswerButton.focus({ preventScroll: true });
 

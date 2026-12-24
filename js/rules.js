@@ -39,6 +39,7 @@ function getRules(segment) {
           "**Right:** win the points and the board. **Wrong:** lose the points, and the other teams can buzz in. You can buzz again once another team gets it wrong too.",
           "If nobody gets it, the board stays with the team that picked.",
           `Somewhere hides the **★ Golden Boost**. The team that finds it wagers up to their points (or the question's value, if they have less), then answers alone in **${answerSeconds} seconds**.`,
+          ...(GRINCH_GRABS_PER_ROUND > 0 ? [`Watch out for **${GRINCH_GRABS_PER_ROUND === 1 ? "a Grinch Grab" : `${GRINCH_GRABS_PER_ROUND} Grinch Grabs`}**! Find one, pick a team to steal from, and wager **up to everything they have**. Answer right and you **take that much from them**. Answer wrong and **you lose that much**. (Teams with no points can't be stolen from.)`] : []),
         ],
         button: "Start Round 1",
       };
@@ -50,7 +51,9 @@ function getRules(segment) {
         rules: [
           `Same rules as Round 1, but every question is worth **double** (${valueRange(2)}).`,
           `You still have **${buzzSeconds} seconds to buzz** on each question.`,
-          "A **new Golden Boost** is hiding somewhere on this board.",
+          GRINCH_GRABS_PER_ROUND > 0
+            ? "A **new Golden Boost** and **new Grinch Grabs** are hiding on this board."
+            : "A **new Golden Boost** is hiding somewhere on this board.",
           "Wrong answers still cost you points, so **buzz carefully!**",
           "The top teams after this round have the best shot at the end.",
         ],
