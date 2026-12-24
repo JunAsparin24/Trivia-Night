@@ -160,7 +160,7 @@ function skipFastMoneyQuestion() {
 fmSkip.addEventListener("click", skipFastMoneyQuestion);
 
 function sendFastMoneyAnswer(index, answer, finished) {
-  fetch("/api/fm/answer", {
+  fetch(apiUrl("/api/fm/answer"), { // buzzer.js
     method: "POST",
     body: JSON.stringify({ teamId: myTeamId, playerId, index, answer, finished }),
   }).catch(() => {

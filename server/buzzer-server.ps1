@@ -1,6 +1,6 @@
 ﻿<#
   =========================================================
-  buzzer-server.ps1 — The JTrivia! buzzer server.
+  buzzer-server.ps1 — The Panalo! buzzer server.
 
   Start it by double-clicking "Start Buzzer.bat" in the main
   project folder. Nothing to install: it's plain Windows
@@ -70,7 +70,24 @@ $room = @{
 
   # Final Wager: amounts stay secret — phones only see WHO has locked in
   fw = @{ active = $false; phase = ""; category = ""; maxes = @{}; wagers = @{} }
+
+  # Fast Money: the answering team plays on their phone. The server keeps the
+  # clock and the answers; answers only go back to the host's game.
+  fm = @{
+    active     = $false
+    teamIds    = @()   # the two teams playing, in turn order
+    questions  = @()   # question texts only (never the survey answers)
+    seconds    = 45
+    turnId     = 0     # goes up each time a turn starts
+    turnTeamId = $null
+    endsAt     = @{}   # teamId -> when their time runs out
+    finished   = @{}   # teamId -> $true once their phone says they're done
+    answerer   = $null # the phone answering for the current team
+    answers    = @{}   # teamId -> @("answer 1", ..., "answer 5")
+    taken      = @()   # per question: what the first team said (the second team can't repeat it)
+  }
 }
+$FastMoneyGraceSeconds = 3 # late answers still count for a moment (slow Wi-Fi)
 
 # ---------------------------------------------------------
 # Addresses
@@ -124,7 +141,7 @@ $script:onlineStatus = "off"    # off | starting | on | failed
 $script:onlineBase = $null
 $script:tunnelProcess = $null
 $script:tunnelStartedAt = $null
-$TunnelLog = Join-Path $env:TEMP "jtrivia-buzzer-tunnel.log"
+$TunnelLog = Join-Path $env:TEMP "panalo-buzzer-tunnel.log"
 $TunnelExe = Join-Path $PSScriptRoot "cloudflared.exe"
 
 function Start-OnlineTunnel {
@@ -215,6 +232,43 @@ function Get-PlayerCount {
   return $room.players.Count
 }
 
+function Get-FastMoneyRemainingMs([string]$teamId) {
+  $fm = $room.fm
+  if (-not $teamId -or -not $fm.endsAt.ContainsKey($teamId)) { return 0 }
+  return [int][Math]::Max(0, ($fm.endsAt[$teamId] - (Get-Date)).TotalMilliseconds)
+}
+
+function Test-FastMoneyTeamDone([string]$teamId) {
+  $fm = $room.fm
+  if (-not $fm.endsAt.ContainsKey($teamId)) { return $false }
+  return [bool]$fm.finished[$teamId] -or (Get-FastMoneyRemainingMs $teamId) -eq 0
+}
+
+# What every phone may see: the clock and progress, never anyone's answers.
+# Question texts are only included while a team is answering.
+function Get-FastMoneyState {
+  $fm = $room.fm
+  if (-not $fm.active) { return @{ active = $false } }
+  $turnTeamId = $fm.turnTeamId
+  $turnOver = if ($turnTeamId) { Test-FastMoneyTeamDone $turnTeamId } else { $true }
+  $answered = if ($turnTeamId) { @($fm.answers[$turnTeamId] | Where-Object { $_ }).Count } else { 0 }
+  return @{
+    active      = $true
+    teamIds     = @($fm.teamIds)
+    seconds     = $fm.seconds
+    turnId      = $fm.turnId
+    turnTeamId  = $turnTeamId
+    remainingMs = Get-FastMoneyRemainingMs $turnTeamId
+    turnOver    = $turnOver
+    answererId  = $fm.answerer
+    answered    = $answered
+    doneTeamIds = @($fm.teamIds | Where-Object { Test-FastMoneyTeamDone $_ })
+    questions   = @(if (-not $turnOver) { $fm.questions })
+    # Only while the second team is answering, so their phone can say "already said"
+    taken       = @(if (-not $turnOver -and $fm.teamIds.Count -gt 1 -and $turnTeamId -eq $fm.teamIds[1]) { $fm.taken })
+  }
+}
+
 function Get-FinalWagerState {
   $fw = $room.fw
   if (-not $fw.active) { return @{ active = $false } }
@@ -240,6 +294,7 @@ function Get-PublicState {
     blocked    = @($room.blocked)
     players    = Get-PlayerCount
     finalWager = Get-FinalWagerState
+    fastMoney  = Get-FastMoneyState
     theme      = $room.theme
     commandSeq = $room.commandSeq   # the game fetches new host commands when this changes
     joinBase   = Get-JoinBase       # the address the game shows players
@@ -414,6 +469,27 @@ function Handle-Api($context) {
       Send-Json $context @{ accepted = $accepted; amount = $amount; finalWager = (Get-FinalWagerState) }; return
     }
 
+    # A phone sends one Fast Money answer (and says when it's finished all five).
+    # Only the answering team, only one phone per team, only in time.
+    "POST /api/fm/answer" {
+      $fm = $room.fm
+      $teamId = if ($body) { Limit-Text $body.teamId 40 } else { "" }
+      $phoneId = if ($body) { Limit-Text $body.playerId 40 } else { "" }
+      $index = if ($body) { Get-WholeNumber $body.index } else { -1 }
+      $inTime = $teamId -and $fm.endsAt.ContainsKey($teamId) -and (Get-Date) -lt $fm.endsAt[$teamId].AddSeconds($FastMoneyGraceSeconds)
+
+      $accepted = [bool]($fm.active -and $teamId -and $teamId -eq $fm.turnTeamId -and $inTime -and -not $fm.finished[$teamId] -and
+        (-not $fm.answerer -or $fm.answerer -eq $phoneId))
+      if ($accepted) {
+        $fm.answerer = $phoneId
+        if ($index -ge 0 -and $index -lt $fm.answers[$teamId].Count -and $null -ne $body.answer) {
+          $fm.answers[$teamId][$index] = (Limit-Text $body.answer 60).Trim()
+        }
+        if ($body.finished) { $fm.finished[$teamId] = $true }
+      }
+      Send-Json $context @{ accepted = $accepted; fastMoney = (Get-FastMoneyState) }; return
+    }
+
     # --- The host's phone (needs the 4-digit host code) ----------------
     "GET /api/host" {
       if ($query["code"] -ne $HostCode) { Send-Json $context @{ error = "wrong code" } 403; return }
@@ -524,6 +600,62 @@ function Handle-Api($context) {
       Send-Json $context (Get-FinalWagerState); return
     }
 
+    # --- Fast Money: the host's game runs it ---------------------------
+
+    # Fast Money begins: the two teams (in order), the questions, the time limit
+    "POST /api/fm/setup" {
+      $room.fm = @{
+        active     = $true
+        teamIds    = @(if ($body) { $body.teamIds | Select-Object -First 2 | ForEach-Object { Limit-Text $_ 40 } })
+        questions  = @(if ($body) { $body.questions | Select-Object -First 20 | ForEach-Object { Limit-Text $_ 300 } })
+        seconds    = [Math]::Max(5, [Math]::Min(600, (Get-WholeNumber $body.seconds)))
+        turnId     = $room.fm.turnId
+        turnTeamId = $null
+        endsAt     = @{}
+        finished   = @{}
+        answerer   = $null
+        answers    = @{}
+        taken      = @()
+      }
+      Send-Json $context (Get-FastMoneyState); return
+    }
+
+    # The first team's answers (and what they matched), so the second team can't repeat them
+    "POST /api/fm/taken" {
+      $room.fm.taken = @(if ($body) { $body.taken })
+      Send-Json $context @{ ok = $true }; return
+    }
+
+    # A team's turn starts now: their phones show the questions and the clock
+    "POST /api/fm/start" {
+      $fm = $room.fm
+      $teamId = if ($body) { Limit-Text $body.teamId 40 } else { "" }
+      $fm.turnId = $fm.turnId + 1
+      $fm.turnTeamId = $teamId
+      $fm.endsAt[$teamId] = (Get-Date).AddSeconds($fm.seconds)
+      $fm.finished[$teamId] = $false
+      $fm.answerer = $null
+      $fm.answers[$teamId] = @($fm.questions | ForEach-Object { "" })
+      Write-Host ("  FAST MONEY: turn started ({0})" -f (Get-Date -Format "HH:mm:ss")) -ForegroundColor Yellow
+      Send-Json $context (Get-FastMoneyState); return
+    }
+
+    # The host ends the current turn early
+    "POST /api/fm/stop" {
+      if ($room.fm.turnTeamId) { $room.fm.endsAt[$room.fm.turnTeamId] = Get-Date }
+      Send-Json $context (Get-FastMoneyState); return
+    }
+
+    # Everyone's answers — only the host's game can ask
+    "GET /api/fm/results" { Send-Json $context @{ answers = $room.fm.answers }; return }
+
+    # Fast Money is over
+    "POST /api/fm/end" {
+      $room.fm.active = $false
+      $room.fm.turnTeamId = $null
+      Send-Json $context (Get-FastMoneyState); return
+    }
+
     # The game collects the host-phone commands it hasn't run yet
     "GET /api/commands" {
       $after = Get-WholeNumber $query["after"]
@@ -611,7 +743,7 @@ try {
 $gameUrl = "http://localhost:$Port/play"
 Write-Host ""
 Write-Host "  ============================================" -ForegroundColor Magenta
-Write-Host "   JTrivia! BUZZER IS RUNNING" -ForegroundColor Yellow
+Write-Host "   Panalo! BUZZER IS RUNNING" -ForegroundColor Yellow
 Write-Host "  ============================================" -ForegroundColor Magenta
 Write-Host "   Game (this laptop):  $gameUrl" -ForegroundColor White
 Write-Host "   Game code:           $RoomCode" -ForegroundColor White

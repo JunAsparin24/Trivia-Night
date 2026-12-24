@@ -297,6 +297,7 @@ function handleBuzzerState(state) {
 
   renderBuzzerUi(isNewBuzz);
   handleBuzzersChanged(); // question-screen.js — pauses/resumes the question text
+  handleFastMoneyServerState(state.fastMoney); // fast-money.js — phones answering Fast Money
   handleFinalWagerServerState(state.finalWager); // final-wager.js — which teams have wagered
   if (typeof handleHostControl === "function") handleHostControl(state); // host-control.js — the host's phone controls
 }

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#711a26">
-  <title>JTrivia! Buzzer</title>
+  <title>Panalo! Buzzer</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23711a26'/%3E%3Cpath d='M32 11l6.2 12.6 13.8 2-10 9.8 2.4 13.8L32 42.7l-12.4 6.5 2.4-13.8-10-9.8 13.8-2z' fill='%23f4c76a'/%3E%3C/svg%3E">
 
   <!-- Fonts (falls back to Impact / system fonts if the phone is offline) -->
@@ -22,7 +22,7 @@
        Talks to server/buzzer-server.ps1.
        ========================================================= -->
   <header class="top-bar">
-    <span class="top-bar__title">JTrivia!</span>
+    <span class="top-bar__title">Panalo!</span>
     <button id="change-team-button" class="top-bar__team" type="button" hidden></button>
   </header>
 
@@ -72,9 +72,33 @@
     <p id="fw-phone-status" class="fw-phone__status"></p>
   </main>
 
+  <!-- Fast Money: the answering team's questionnaire (fast-money-phone.js) -->
+  <main id="fm-screen" class="screen fm-phone" hidden>
+    <div id="fm-wait" class="fm-wait">
+      <p class="phone-title">Fast Money</p>
+      <p id="fm-wait-text" class="fm-wait__text"></p>
+    </div>
+
+    <form id="fm-quiz" class="fm-quiz" hidden>
+      <div class="fm-quiz__top">
+        <span id="fm-clock" class="fm-quiz__clock">00:45</span>
+        <span id="fm-progress" class="fm-quiz__progress"></span>
+      </div>
+      <p id="fm-question" class="fm-quiz__question"></p>
+      <input id="fm-answer" class="fm-quiz__input" type="text" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="next" placeholder="Type your answer" aria-label="Your answer">
+      <div class="fm-quiz__buttons">
+        <button id="fm-skip" class="fm-quiz__skip" type="button">Skip</button>
+        <button class="fm-quiz__next" type="submit">Next &rarr;</button>
+      </div>
+      <p id="fm-note" class="fm-quiz__note"></p>
+    </form>
+  </main>
+
   <script src="/js/theme.js"></script>
   <script src="/buzzer/buzzer.js"></script>
   <script src="/buzzer/final-wager-phone.js"></script>
+  <script src="/js/answer-match.js"></script>
+  <script src="/buzzer/fast-money-phone.js"></script>
   <script src="/js/phone-fit.js"></script>
 </body>
 </html>

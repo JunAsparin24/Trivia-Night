@@ -1,7 +1,7 @@
 /* =========================================================
    final-wager.js — FINAL WAGER, after the last round and
-   before the final scores. The questions are in the Final
-   Wager list in questions.js.
+   before Fast Money. The questions are in the Final Wager
+   list in questions.js.
 
      1. CATEGORY: the host presses "Pick a random category"; a
                   highlight spins across the cards and lands on one
@@ -12,7 +12,7 @@
                   timer; teams write their answer on a whiteboard
      4. REVEAL:   for each team the host reveals the wager, then
                   clicks ✓ (+ wager) or ✗ (− wager)
-   Then it's on to the final scores.
+   Then the top two teams go on to Fast Money.
 
    Without the buzzers (game opened as a plain file), the host
    types each team's wager in at the reveal instead.
@@ -145,7 +145,7 @@ function renderFinalWager() {
   finalWagerNextButton.textContent =
     step === "wager" ? "Show question →" :
     step === "question" ? "Reveal wagers →" :
-    "See final scores →";
+    canPlayFastMoney() ? "Continue to Fast Money →" : "See final scores →"; // fast-money.js
 
   updateFinalWagerTimer();
 }
@@ -365,10 +365,10 @@ async function handleFinalWagerNext() {
     return;
   }
 
-  // Reveal step done: on to the final scores (main.js)
+  // Reveal step done: on to Fast Money (main.js)
   resetFinalWager();
   sendQuestionToHostScreen(null);
-  showGameOverScreen();
+  continueAfterFinalWager();
 }
 
 async function loadFinalWagers() {

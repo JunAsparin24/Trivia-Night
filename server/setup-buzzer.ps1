@@ -14,7 +14,7 @@ param(
   [int]$Port = 8080
 )
 
-Write-Host "Setting up the JTrivia! buzzer on port $Port..." -ForegroundColor Cyan
+Write-Host "Setting up the Panalo! buzzer on port $Port..." -ForegroundColor Cyan
 
 # 1. Allow the server to listen on this port without being administrator
 #    (D:(A;;GX;;;WD) = everyone on this computer may use it)

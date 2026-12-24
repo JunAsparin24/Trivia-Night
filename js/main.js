@@ -10,6 +10,7 @@ const screens = {
   roundComplete: document.getElementById("round-complete-screen"),
   rules: document.getElementById("rules-screen"),
   finalWager: document.getElementById("final-wager-screen"),
+  fastMoney: document.getElementById("fast-money-screen"),
   gameOver: document.getElementById("game-over-screen"),
 };
 
@@ -114,6 +115,7 @@ async function handleStartGame() {
   startNewGame(); // game.js — round 1, all questions unused
   resetScores();  // teams.js — every team back to $0 (names are kept)
   resetFinalWager(); // final-wager.js
+  resetFastMoney(); // fast-money.js
   await playRoundIntro();
 
   isTransitioning = false;
@@ -126,6 +128,7 @@ async function handleReturnToMenu() {
   closeFirstPicker(); // first-pick.js
   playSong("menu"); // music.js — back to the horn theme
   resetFinalWager(); // final-wager.js — stops its timer if one was running
+  resetFastMoney(); // fast-money.js
 
   await playTransition({
     onCovered: () => showScreen("home"),
@@ -194,12 +197,12 @@ async function enterSegmentAfterRules(onCovered, onReveal) {
 
 // Called by board.js when the last question on the board is closed.
 // Goes to "Round Complete", or after the final round to Final Wager
-// (or straight to "Game Over", if no Final Wager questions were set up).
+// (or straight to Fast Money / "Game Over", if no Final Wager questions were set up).
 function handleRoundComplete() {
   const nextScreen =
     hasNextRound() ? showRoundCompleteScreen :
     hasFinalWager() ? showFinalWagerScreen : // final-wager.js
-    showGameOverScreen;
+    continueAfterFinalWager;
   roundEndTimer = setTimeout(nextScreen, ROUND_END_PAUSE_MS);
 }
 
@@ -216,6 +219,33 @@ async function showFinalWagerScreen() {
       onCovered: () => {
         prepareFinalWager();
         showScreen("finalWager");
+      },
+    }),
+  });
+
+  isTransitioning = false;
+}
+
+// After Final Wager: the top two teams play Fast Money
+// (or straight to "Game Over" if there's only one team or no Fast Money questions)
+function continueAfterFinalWager() {
+  if (canPlayFastMoney()) showFastMoneyScreen(); // fast-money.js
+  else showGameOverScreen();
+}
+
+// The "FAST MONEY" wipe, its rules, then the Fast Money screen (fast-money.js)
+async function showFastMoneyScreen() {
+  if (isTransitioning) return;
+  isTransitioning = true;
+
+  playFastMoneySting(); // sound-effects.js — ticking clock + "ka-ching!"
+  await playTransition({
+    title: "Fast Money",
+    subtitle: `Top two teams · ${FAST_MONEY_SECONDS} seconds each`,
+    onCovered: () => showRulesScreen("fastMoney", {
+      onCovered: () => {
+        prepareFastMoney();
+        showScreen("fastMoney");
       },
     }),
   });
@@ -283,9 +313,10 @@ async function showGameOverScreen() {
   isTransitioning = false;
 }
 
-// "TEAM 1 WINS!" and the final scores, highest first (scoreboard.js)
+// "TEAM 1 WINS!" and the final scores, highest first (scoreboard.js).
+// After Fast Money, the Fast Money result decides the winner.
 function fillGameOverScreen() {
-  document.getElementById("winner-text").textContent = getWinnerText();
+  document.getElementById("winner-text").textContent = fastMoneyWinnerText || getWinnerText();
   renderStandings(document.getElementById("final-standings"));
 }
 
@@ -332,6 +363,11 @@ function devFinishRound() {
 // Type  devFinalWager()  in the console (F12) to jump straight to Final Wager
 function devFinalWager() {
   showFinalWagerScreen();
+}
+
+// Type  devFastMoney()  in the console (F12) to jump straight to Fast Money
+function devFastMoney() {
+  showFastMoneyScreen();
 }
 
 

@@ -53,7 +53,8 @@
   padding-top: calc(clamp(12px, 2.2vh, 28px) + 14px);
 }
 
-.screen--final-wager {
+.screen--final-wager,
+.screen--fast-money {
   padding-top: calc(clamp(14px, 2.5vh, 30px) + 22px);
 }
 

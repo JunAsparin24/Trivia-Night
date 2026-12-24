@@ -33,6 +33,8 @@ const wordDefinitionElement = document.getElementById("word-definition");
 const wordOriginElement = document.getElementById("word-origin");
 const wordSentenceElement = document.getElementById("word-sentence");
 const buzzElement = document.getElementById("buzz");
+const fastMoneyCard = document.getElementById("fast-money-card");
+const fastMoneyList = document.getElementById("fast-money-list");
 
 // The game code comes in the link (…/host?room=ABCD); it can also be typed in.
 // The host code can come in the link too (…&code=1234), handy for a bookmark.
@@ -78,12 +80,21 @@ function hostApiUrl(path) {
 /* ---------- Drawing the screen ---------- */
 
 function render(state) {
-  const question = state.question;
+  const fastMoney = state.question && state.question.fastMoney;
+  const question = fastMoney ? null : state.question;
 
-  waitingElement.hidden = Boolean(question);
+  waitingElement.hidden = Boolean(state.question);
   questionCard.hidden = !question;
+  fastMoneyCard.hidden = !fastMoney;
 
-  if (question) {
+  if (fastMoney) {
+    const key = JSON.stringify(fastMoney);
+    if (key !== shownQuestionKey) {
+      shownQuestionKey = key;
+      renderFastMoney(fastMoney);
+      window.scrollTo(0, 0);
+    }
+  } else if (question) {
     const key = JSON.stringify(question);
     if (key !== shownQuestionKey) {
       shownQuestionKey = key;
@@ -121,7 +132,7 @@ function render(state) {
 }
 
 /* ---------- Game controls ----------
-   Fix scores, jump to a round or Final Wager, and choose the Final
+   Fix scores, jump to a round / Final Wager / Fast Money, and choose the Final
    Wager question. The game runs the command (js/host-control.js). */
 
 const controlsSection = document.getElementById("controls");
@@ -142,6 +153,7 @@ const SCREEN_NAMES = {
   rules: "Rules slide",
   roundComplete: "Round complete",
   finalWager: "Final Wager",
+  fastMoney: "Fast Money",
   gameOver: "Game over",
 };
 
@@ -161,7 +173,8 @@ function renderControls(control) {
   // Jump buttons (only rebuilt when something changes, so taps aren't lost)
   const currentTarget =
     control.screen === "game" || control.screen === "roundComplete" ? `round${control.round}` :
-    control.screen === "finalWager" ? "finalWager" : "";
+    control.screen === "finalWager" ? "finalWager" :
+    control.screen === "fastMoney" ? "fastMoney" : "";
   const newJumpKey = `${control.totalRounds}|${currentTarget}`;
   if (newJumpKey !== jumpKey) {
     jumpKey = newJumpKey;
@@ -171,6 +184,7 @@ function renderControls(control) {
       targets.push({ key: `round${round}`, label: `Round ${round}`, command: { action: "goto", target: "round", round } });
     }
     targets.push({ key: "finalWager", label: "Final Wager", command: { action: "goto", target: "finalWager" } });
+    targets.push({ key: "fastMoney", label: "Fast Money", command: { action: "goto", target: "fastMoney" } });
 
     targets.forEach(({ key, label, command }) => {
       const button = document.createElement("button");
@@ -341,6 +355,34 @@ function showToast(text) {
   controlsToast.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { controlsToast.hidden = true; }, 2500);
+}
+
+// Fast Money: each question with its survey answers and points
+function renderFastMoney(questions) {
+  fastMoneyList.innerHTML = "";
+  questions.forEach(({ question, answers }) => {
+    const item = document.createElement("li");
+    item.className = "fm-list__item";
+
+    const text = document.createElement("p");
+    text.className = "fm-list__question";
+    text.textContent = question;
+
+    const answerList = document.createElement("ul");
+    answerList.className = "fm-list__answers";
+    answers.forEach(({ answer, points }) => {
+      const row = document.createElement("li");
+      const name = document.createElement("span");
+      name.textContent = answer;
+      const value = document.createElement("strong");
+      value.textContent = points;
+      row.append(name, value);
+      answerList.appendChild(row);
+    });
+
+    item.append(text, answerList);
+    fastMoneyList.appendChild(item);
+  });
 }
 
 /* ---------- Host code ---------- */

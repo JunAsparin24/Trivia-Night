@@ -69,7 +69,7 @@
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--color-cream);
-  text-shadow: 0 8px 0 rgba(46, 6, 26, 0.6), 0 0 60px rgba(244, 199, 106, 0.25);
+  text-shadow: 0 8px 0 color-mix(in srgb, var(--t-1c0307) 60%, transparent), 0 0 60px rgba(244, 199, 106, 0.25);
 }
 
 .fm-stage__timer.is-running {
@@ -98,7 +98,7 @@
   align-content: center;
   padding: clamp(12px, 2vw, 24px);
   border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, rgba(92, 18, 56, 0.55), rgba(46, 6, 26, 0.65));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--t-420b13) 55%, transparent), color-mix(in srgb, var(--t-1c0307) 65%, transparent));
   border: 1px solid var(--color-border-gold);
   box-shadow: 0 30px 70px rgba(0, 0, 0, 0.4);
 }
@@ -152,7 +152,7 @@
 }
 
 .fm-row__input::placeholder {
-  color: rgba(92, 18, 56, 0.35);
+  color: color-mix(in srgb, var(--t-420b13) 35%, transparent);
 }
 
 .fm-row__input:focus {
@@ -185,7 +185,7 @@
   line-height: 1;
   text-align: center;
   color: var(--color-green-deep);
-  border-left: 2px solid rgba(92, 18, 56, 0.55);
+  border-left: 2px solid color-mix(in srgb, var(--t-420b13) 55%, transparent);
 }
 
 .fm-row__points.is-clickable {
@@ -209,7 +209,7 @@
 .fm-row.is-hidden-answer .fm-row__reveal {
   text-align: center;
   color: var(--color-gold);
-  text-shadow: 2px 2px 0 #5c1238;
+  text-shadow: 2px 2px 0 var(--t-420b13);
 }
 
 .fm-row.is-hidden-answer .fm-row__reveal:hover {
@@ -235,7 +235,7 @@
 }
 
 .fm-row.is-miss .fm-row__answer {
-  color: rgba(92, 18, 56, 0.55);
+  color: color-mix(in srgb, var(--t-420b13) 55%, transparent);
   text-decoration: line-through;
   text-decoration-thickness: 2px;
 }
@@ -316,7 +316,7 @@
   letter-spacing: 0.04em;
   color: var(--color-cream);
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 4px 0 rgba(46, 6, 26, 0.6);
+  text-shadow: 0 4px 0 color-mix(in srgb, var(--t-1c0307) 60%, transparent);
 }
 
 .fm-timer.is-running {
@@ -369,7 +369,7 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(20, 3, 12, 0.75);
+  background: color-mix(in srgb, var(--t-0c0203) 75%, transparent);
 }
 
 .fm-picker__card {
@@ -382,7 +382,7 @@
   padding: 24px;
   text-align: center;
   border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, #8f2459, #5c1238);
+  background: linear-gradient(180deg, var(--t-7e1926), var(--t-420b13));
   border: 1px solid var(--color-gold);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
 }

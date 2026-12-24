@@ -51,9 +51,9 @@ let fastMoneyWinnerText = null; // read by main.js for the Game Over screen
    STARTING
    ========================================================= */
 
-// Fast Money needs two teams
+// Fast Money needs two teams, and questions in questions.js (an empty list skips it)
 function canPlayFastMoney() {
-  return getTeams().length >= 2;
+  return getTeams().length >= 2 && fastMoneyQuestions.length > 0;
 }
 
 function resetFastMoney() {
@@ -101,8 +101,7 @@ function prepareFastMoney() {
    ========================================================= */
 
 function fastMoneyRequest(path, data = {}) {
-  return fetch(path, { method: "POST", body: JSON.stringify(data), cache: "no-store" })
-    .then((response) => response.json())
+  return buzzerRequest(path, { method: "POST", body: JSON.stringify(data) }) // buzzer-host.js
     .catch(() => null);
 }
 
@@ -144,10 +143,9 @@ function handleFastMoneyServerState(serverState) {
 // Fetches both teams' answers (only after both turns are over)
 async function loadFastMoneyAnswers() {
   try {
-    const response = await fetch("/api/fm/results", { cache: "no-store" });
-    const { answers } = await response.json();
+    const { answers } = await buzzerRequest("/api/fm/results"); // buzzer-host.js
     fastMoney.players.forEach((player) => {
-      const saved = answers[player.teamId];
+      const saved = (answers || {})[player.teamId];
       if (saved) player.answers = fastMoneyQuestions.map((_, index) => saved[index] || "");
     });
   } catch (error) {

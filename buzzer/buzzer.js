@@ -12,6 +12,8 @@
       until the next question.
    4. During Final Wager the phone is for the team's secret wager
       (final-wager-phone.js)
+   5. During Fast Money the phone becomes a questionnaire for the
+      team that's answering (fast-money-phone.js)
 
    The phone checks in with the server a few times a second.
    ========================================================= */
@@ -114,11 +116,14 @@ function render() {
   changeTeamButton.textContent = `${myTeam.name} · change`;
   document.documentElement.style.setProperty("--team-color", myTeam.color);
 
-  // Final Wager takes over the phone (final-wager-phone.js)
+  // Final Wager and Fast Money take over the phone
+  // (final-wager-phone.js, fast-money-phone.js)
   const isFinalWager = Boolean(latestState.finalWager && latestState.finalWager.active);
-  buzzScreen.hidden = isFinalWager;
+  const isFastMoney = !isFinalWager && Boolean(latestState.fastMoney && latestState.fastMoney.active);
+  buzzScreen.hidden = isFinalWager || isFastMoney;
   renderFinalWagerPhone(isFinalWager ? latestState.finalWager : null);
-  if (isFinalWager) return;
+  renderFastMoneyPhone(isFastMoney ? latestState.fastMoney : null, teams);
+  if (isFinalWager || isFastMoney) return;
 
   const winner = latestState.locked ? latestState.winner : null;
   const alreadyGuessed = (latestState.blocked || []).includes(myTeamId);
@@ -156,6 +161,7 @@ function render() {
 function renderTeamPicker(teams) {
   buzzScreen.hidden = true;
   renderFinalWagerPhone(null);
+  renderFastMoneyPhone(null, teams);
   teamScreen.hidden = false;
   changeTeamButton.hidden = true;
   noTeamsMessage.hidden = teams.length > 0;
@@ -227,6 +233,7 @@ function showJoinScreen(wasWrong) {
   teamScreen.hidden = true;
   buzzScreen.hidden = true;
   renderFinalWagerPhone(null);
+  renderFastMoneyPhone(null, []);
   changeTeamButton.hidden = true;
   connectionBanner.hidden = true;
   joinError.hidden = !wasWrong;

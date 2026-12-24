@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JTrivia!</title>
+  <title>Panalo!</title>
   <!-- Browser tab icon: a gold star on red (drawn inline, no image file needed) -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23711a26'/%3E%3Cpath d='M32 11l6.2 12.6 13.8 2-10 9.8 2.4 13.8L32 42.7l-12.4 6.5 2.4-13.8-10-9.8 13.8-2z' fill='%23f4c76a'/%3E%3C/svg%3E">
 
@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="css/buzzer-host.css">
   <link rel="stylesheet" href="css/rules.css">
   <link rel="stylesheet" href="css/final-wager.css">
+  <link rel="stylesheet" href="css/fast-money.css">
   <link rel="stylesheet" href="css/first-pick.css">
   <link rel="stylesheet" href="css/team-maker.css">
   <link rel="stylesheet" href="css/christmas.css">
@@ -61,12 +62,12 @@
 
         <p class="eyebrow reveal" style="--reveal-delay: 100ms">Welcome to</p>
 
-        <h1 id="home-title" class="game-title title-lettering reveal reveal--title" style="--reveal-delay: 200ms">JTrivia!</h1>
+        <h1 id="home-title" class="game-title title-lettering reveal reveal--title" style="--reveal-delay: 200ms">Panalo!</h1>
 
         <!-- "… Edition" ribbon (menu.css); set by EDITION_NAME in questions.js -->
         <p id="edition-ribbon" class="edition-ribbon reveal" style="--reveal-delay: 380ms">
           <span class="edition-ribbon__star" aria-hidden="true">&#9733;</span>
-          <span id="edition-ribbon-text" class="edition-ribbon__text">Hangover Edition</span>
+          <span id="edition-ribbon-text" class="edition-ribbon__text">Christmas Edition</span>
           <span class="edition-ribbon__star" aria-hidden="true">&#9733;</span>
         </p>
 
@@ -115,7 +116,7 @@
       <header class="game-header">
         <div class="game-header__left">
           <button id="menu-button" class="btn btn--ghost" type="button">&larr; Menu</button>
-          <span class="game-header__title title-lettering">JTrivia!</span>
+          <span class="game-header__title title-lettering">Panalo!</span>
           <!-- Only appears when the buzzer server is running — see buzzer-host.js -->
           <button id="buzzer-button" class="btn btn--ghost buzzer-button" type="button" hidden>
             <span class="buzzer-button__dot" aria-hidden="true"></span>
@@ -210,7 +211,7 @@
     </section>
 
     <!-- ===================================================
-         FINAL WAGER (after the last round)
+         FINAL WAGER (after the last round, before Fast Money)
          Filled in by final-wager.js
          =================================================== -->
     <section id="final-wager-screen" class="screen screen--final-wager" aria-labelledby="final-wager-title">
@@ -241,6 +242,40 @@
         <button id="fw-next-button" class="btn btn--primary" type="button">Next</button>
       </footer>
     </section>
+
+    <!-- ===================================================
+         FAST MONEY (after the last round, top two teams)
+         Columns are built by fast-money.js
+         =================================================== -->
+    <section id="fast-money-screen" class="screen screen--fast-money" aria-labelledby="fast-money-title">
+      <header class="fm-header">
+        <h2 id="fast-money-title" class="fm-title title-lettering">Fast Money</h2>
+        <p id="fm-status" class="fm-status" aria-live="polite"></p>
+      </header>
+
+      <!-- While a team answers on their phone, only this shows: who's up and the timer -->
+      <div id="fm-stage" class="fm-stage" hidden>
+        <p id="fm-stage-team" class="fm-stage__team"></p>
+        <p id="fm-stage-timer" class="fm-stage__timer">01:00</p>
+        <p id="fm-stage-text" class="fm-stage__text"></p>
+      </div>
+
+      <div id="fm-board" class="fm-board">
+        <div id="fm-column-0" class="fm-column"></div>
+        <div id="fm-column-1" class="fm-column"></div>
+      </div>
+
+      <footer class="fm-footer">
+        <p id="fm-timer" class="fm-timer" aria-live="off">01:00</p>
+        <div class="fm-controls">
+          <button id="fm-swap-button" class="btn btn--ghost" type="button">Swap order</button>
+          <button id="fm-reset-button" class="btn btn--ghost" type="button">Reset timer</button>
+          <button id="fm-timer-button" class="btn btn--secondary" type="button">Start timer</button>
+          <button id="fm-next-button" class="btn btn--primary" type="button">Next</button>
+        </div>
+      </footer>
+    </section>
+
 
     <!-- ===================================================
          GAME OVER SCREEN (after the last round)
@@ -428,6 +463,17 @@
     </div>
   </div>
 
+  <!-- Fast Money: pick which survey answer a team's answer matches -->
+  <div id="fm-picker" class="fm-picker" hidden role="dialog" aria-modal="true" aria-labelledby="fm-picker-question">
+    <div class="fm-picker__card">
+      <p id="fm-picker-question" class="fm-picker__question"></p>
+      <p id="fm-picker-given" class="fm-picker__given"></p>
+      <div id="fm-picker-options" class="fm-picker__options"></div>
+      <button id="fm-picker-cancel" class="btn btn--ghost" type="button">Cancel</button>
+    </div>
+  </div>
+
+
   <!-- ===================================================
        BUZZER (host side) — see buzzer-host.js
        =================================================== -->
@@ -504,6 +550,8 @@
   <script src="js/team-maker.js"></script>
   <script src="js/rules.js"></script>
   <script src="js/final-wager.js"></script>
+  <script src="js/answer-match.js"></script>
+  <script src="js/fast-money.js"></script>
   <script src="js/buzzer-host.js"></script>
   <script src="js/main.js"></script>
   <script src="js/host-control.js"></script>

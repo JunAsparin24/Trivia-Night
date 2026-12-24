@@ -4,7 +4,7 @@
    with other screens, so they live in style.css.)
    ========================================================= */
 
-/* ---------- Title: JTrivia (lettering style in style.css) ---------- */
+/* ---------- Title: Panalo (lettering style in style.css) ---------- */
 .game-title {
   margin-top: 0.2em;
   font-family: var(--font-title);
@@ -15,7 +15,7 @@
   text-transform: uppercase;
 }
 
-/* ---------- Friendsgiving Edition ribbon ---------- */
+/* ---------- Edition ribbon ---------- */
 .edition-ribbon {
   position: relative;
   z-index: 0; /* keeps the ribbon tails tucked behind it */
